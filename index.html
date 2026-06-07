@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมคัดแยกหมวดหมู่ ลูกเสือไทย (Scout Sorting Game)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Thai (Kanit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f4efe6;
+            background-image: radial-gradient(#d5cbb5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .scout-wood {
+            background-color: #5c4033;
+        }
+        .scout-green {
+            background-color: #2e5a44;
+        }
+        .scout-green-light {
+            background-color: #3f7a5c;
+        }
+        .custom-shadow {
+            box-shadow: 0 8px 0px 0px #cfc4a6;
+        }
+        .btn-shadow {
+            box-shadow: 0 4px 0px 0px #1a3629;
+        }
+        .btn-shadow:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .card-active {
+            cursor: grab;
+        }
+        .card-active:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-stone-800">
+
+    <!-- Header Section -->
+    <header class="scout-green text-white py-4 px-6 shadow-md border-b-4 border-amber-500">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 p-2.5 rounded-full text-stone-900 border-2 border-white shadow">
+                    <i class="fa-solid fa-compass text-2xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">เกมยอดนักสำรวจ: แยกแยะหมวดหมู่ลูกเสือ</h1>
+                    <p class="text-xs text-amber-200">ฝึกฝนทบทวน กฎ คำปฏิญาณ และคติพจน์ทั้ง 9 หมวดหมู่</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('guide-modal')" class="bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition duration-200 shadow-sm">
+                    <i class="fa-solid fa-book"></i> ทบทวนเนื้อหา
+                </button>
+                <button onclick="toggleAudio()" id="audio-toggle-btn" class="bg-stone-700 hover:bg-stone-600 text-white p-2.5 rounded-lg text-sm transition duration-200">
+                    <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
+        
+        <!-- Score & Stats Dashboard -->
+        <section id="stats-panel" class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white p-4 rounded-2xl border-2 border-stone-300 shadow-sm">
+            <div class="flex items-center gap-3 p-2 bg-stone-50 rounded-xl">
+                <div class="text-amber-600 text-2xl w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-stone-500">คะแนนสะสม</div>
+                    <div id="game-score" class="text-lg font-bold text-stone-800">0</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-2 bg-stone-50 rounded-xl">
+                <div class="text-blue-600 text-2xl w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-stopwatch"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-stone-500">เวลาที่ใช้</div>
+                    <div id="game-timer" class="text-lg font-bold text-stone-800">00:00</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-2 bg-stone-50 rounded-xl">
+                <div class="text-emerald-600 text-2xl w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-stone-500">คัดแยกแล้ว</div>
+                    <div id="game-progress" class="text-lg font-bold text-stone-800">0 / 0</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-2 bg-stone-50 rounded-xl">
+                <div class="text-rose-600 text-2xl w-10 h-10 bg-rose-50 rounded-lg flex items-center justify-center">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-stone-500">ตอบผิดพลาด</div>
+                    <div id="game-errors" class="text-lg font-bold text-stone-800">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Game Layout -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-grow">
+            
+            <!-- LEFT: Card Deck Arena (5 columns on desktop) -->
+            <div class="lg:col-span-5 flex flex-col justify-between bg-amber-50/60 border-2 border-dashed border-amber-300 rounded-3xl p-6 min-h-[340px] relative overflow-hidden shadow-inner">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-amber-200/20 rounded-full blur-2xl"></div>
+                
+                <!-- Welcome/Start Overlay Screen -->
+                <div id="start-overlay" class="absolute inset-0 bg-stone-900/95 z-30 flex flex-col justify-center items-center text-center p-6 text-white transition-opacity duration-300">
+                    <div class="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center mb-4 shadow-lg animate-bounce">
+                        <i class="fa-solid fa-tent text-4xl text-stone-900"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">เข้าสู่ค่ายทดสอบลูกเสือ!</h2>
+                    <p class="text-stone-300 text-sm max-w-sm mb-6">
+                        มาร่วมประลองปัญญาคัดแยกข้อความ คำปฏิญาณ กฎ และคติพจน์ทั้ง 21 ข้อ ให้ตรงกับระดับขั้นทั้ง 9 หมวดหมู่กันเถอะ!
+                    </p>
+                    <button onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold px-8 py-4 rounded-xl text-lg transition duration-200 transform active:scale-95 shadow-md btn-shadow border-b-4 border-amber-700">
+                        <i class="fa-solid fa-play mr-2"></i> เริ่มทดสอบฝีมือ
+                    </button>
+                </div>
+
+                <!-- Game Completed Overlay Screen -->
+                <div id="complete-overlay" class="absolute inset-0 bg-stone-950/95 z-30 hidden flex-col justify-center items-center text-center p-6 text-white overflow-y-auto">
+                    <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
+                    <div class="my-auto py-6">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mb-3 shadow-lg mx-auto">
+                            <i class="fa-solid fa-medal text-3xl text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-1 text-emerald-400">สำเร็จภารกิจการฝึกซ้อม!</h2>
+                        <p class="text-stone-300 text-xs mb-4">คุณผ่านการจัดหมวดหมู่ลูกเสือครบถ้วนทุกข้อความ</p>
+                        
+                        <!-- Performance Box -->
+                        <div class="bg-stone-800 border border-stone-700 rounded-2xl p-4 max-w-sm mx-auto mb-5 text-left grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span class="text-stone-400 text-xs block">คะแนนสุดท้าย:</span>
+                                <span id="final-score" class="text-xl font-bold text-amber-400">0000</span>
+                            </div>
+                            <div>
+                                <span class="text-stone-400 text-xs block">เวลาที่ใช่:</span>
+                                <span id="final-time" class="text-xl font-bold text-white">00:00</span>
+                            </div>
+                            <div>
+                                <span class="text-stone-400 text-xs block">ตอบผิด:</span>
+                                <span id="final-errors" class="text-xl font-bold text-rose-400">0 ครั้ง</span>
+                            </div>
+                            <div>
+                                <span class="text-stone-400 text-xs block">ยศที่ได้รับ:</span>
+                                <span id="final-badge" class="text-sm font-bold text-emerald-400 block truncate">นักสำรวจฝึกหัด</span>
+                            </div>
+                        </div>
+
+                        <!-- Leaderboard Submission -->
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 max-w-sm mx-auto mb-6">
+                            <p class="text-amber-300 text-xs font-semibold mb-2">บันทึกสถิติลงตารางผู้นำ</p>
+                            <div class="flex gap-2">
+                                <input type="text" id="player-name-input" maxlength="20" placeholder="ใส่ชื่อหรือฉายาของคุณ..." class="bg-stone-800 border border-stone-600 rounded-lg px-3 py-2 text-sm w-full text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <button onclick="saveScore()" class="bg-amber-500 hover:bg-amber-400 text-stone-900 font-bold px-4 py-2 rounded-lg text-sm transition duration-150">บันทึก</button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center gap-3">
+                            <button onclick="startGame()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition duration-150">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> เล่นอีกครั้ง
+                            </button>
+                            <button onclick="showLeaderboardTab()" class="bg-stone-700 hover:bg-stone-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition duration-150">
+                                <i class="fa-solid fa-list-ol mr-1"></i> อันดับคะแนน
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deck Top Info -->
+                <div class="w-full mb-4">
+                    <span class="bg-amber-200 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        ข้อความที่กำลังพิจารณา
+                    </span>
+                    <p class="text-stone-500 text-xs mt-1.5">จับลากไปวางในหมวดหมู่ หรือแตะเลือกหมวดหมู่ที่ถูกต้องด้านข้างได้ทันที</p>
+                </div>
+
+                <!-- The Sorting Card Container -->
+                <div class="flex-grow flex items-center justify-center my-4">
+                    <div id="card-arena" class="w-full">
+                        <!-- Dynamic card will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Helpful Tip Bar -->
+                <div class="bg-white/80 border border-amber-200 rounded-xl p-3 flex gap-2.5 items-center mt-2">
+                    <span class="text-amber-500 text-lg flex-shrink-0"><i class="fa-solid fa-circle-info"></i></span>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        <span class="font-semibold block text-stone-700">แนะนำการเล่นบนมือถือ:</span>
+                        เพียงคลิกหรือแตะที่ปุ่มหมวดหมู่สีสันสดใสในตาราง ระบบจะนำส่งข้อความที่ปรากฏอยู่เข้าสู่ช่องคัดแยกโดยทันที!
+                    </p>
+                </div>
+            </div>
+
+            <!-- RIGHT: 9 Category Buckets (7 columns on desktop) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <div class="flex justify-between items-center bg-stone-100 p-2.5 rounded-xl border border-stone-200">
+                    <h3 class="font-bold text-stone-700 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-nodes text-emerald-600"></i> ปลายทางคัดแยก (9 หมวดหมู่)
+                    </h3>
+                    <span class="text-xs text-stone-500">กรุณาคัดแยกให้ถูกต้องทั้งหมด</span>
+                </div>
+
+                <!-- Grid of 9 Category Zones -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-grow" id="category-grid">
+                    <!-- Categories will be dynamically rendered here -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Leaderboard and Info Tab -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-2">
+            <!-- Leaderboard panel -->
+            <div class="md:col-span-2 bg-white p-5 rounded-2xl border-2 border-stone-300 shadow-sm">
+                <div class="flex justify-between items-center border-b-2 border-stone-100 pb-3 mb-4">
+                    <h4 class="font-bold text-stone-800 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-amber-500 text-lg"></i> ตารางอันดับผู้พิทักษ์ลูกเสือ
+                    </h4>
+                    <span class="text-xs text-stone-500">อัปเดตสถิติล่าสุด</span>
+                </div>
+                <div class="overflow-x-auto max-h-[220px] overflow-y-auto">
+                    <table class="w-full text-left text-xs md:text-sm">
+                        <thead>
+                            <tr class="text-stone-500 border-b border-stone-200">
+                                <th class="pb-2 font-semibold w-12">อันดับ</th>
+                                <th class="pb-2 font-semibold">รายนามผู้เล่น</th>
+                                <th class="pb-2 font-semibold text-right">เวลาที่ใช้</th>
+                                <th class="pb-2 font-semibold text-right">ผิดพลาด</th>
+                                <th class="pb-2 font-semibold text-right text-amber-600">คะแนนสูงสุด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-stone-100">
+                            <!-- Dynamic Leaderboard Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Achievement / Badges Criteria Card -->
+            <div class="bg-gradient-to-br from-emerald-800 to-stone-900 text-white p-5 rounded-2xl border-2 border-emerald-950 shadow-md flex flex-col justify-between">
+                <div>
+                    <h4 class="font-bold text-amber-400 mb-2.5 flex items-center gap-1.5 text-sm">
+                        <i class="fa-solid fa-ribbon"></i> เกณฑ์ระดับยศผู้บำเพ็ญประโยชน์
+                    </h4>
+                    <ul class="space-y-2.5 text-xs text-stone-200">
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-xs text-white font-bold">A</span>
+                            <span><strong>นายกองลูกเสือวิสามัญ:</strong> 1,800+ คะแนน (เร็วและเป๊ะ!)</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-xs text-white font-bold">B</span>
+                            <span><strong>หัวหน้าหมู่ลูกเสือสามัญ:</strong> 1,200 - 1,790 คะแนน</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center text-xs text-stone-950 font-bold">C</span>
+                            <span><strong>เนตรนารีผู้มุ่งมั่น:</strong> 600 - 1,190 คะแนน</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-stone-500 flex items-center justify-center text-xs text-white font-bold">D</span>
+                            <span><strong>ลูกเสือสำรองฝึกหัด:</strong> ต่ำกว่า 600 คะแนน</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="pt-4 border-t border-emerald-700/50 mt-4 text-[11px] text-emerald-300 leading-relaxed">
+                    * มีคะแนนโบนัสความเร็วพิเศษมอบให้ทุกข้อเมื่อเลือกได้ถูกต้องทันที ยิ่งเสร็จไวยิ่งได้อันดับผู้นำสูง!
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 py-4 text-center text-xs border-t-2 border-stone-800">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>เกมทดสอบจำแนกข้อมูลคำปฏิญาณและกฎของลูกเสือไทย © 2026</p>
+            <p class="mt-1.5 text-stone-500">
+                ออกแบบตามหลักสูตรของสำนักงานลูกเสือแห่งชาติ CDev.: 
+                <a href="https://thumariya.blogspot.com" target="_blank" class="text-amber-500 hover:text-amber-400 hover:underline transition ml-1 inline-flex items-center gap-1 font-semibold">
+                    Thumariya Blog <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Study Guide Modal (Popup) -->
+    <div id="guide-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border-2 border-amber-600">
+            <!-- Modal Header -->
+            <div class="scout-green text-white p-5 flex justify-between items-center border-b-4 border-amber-500">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-2xl text-amber-400"></i>
+                    <h3 class="text-xl font-bold">ตำราเรียนวิชาลูกเสือ: กฎ คำปฏิญาณ และคติพจน์</h3>
+                </div>
+                <button onclick="closeModal('guide-modal')" class="bg-stone-800 hover:bg-stone-700 p-2 rounded-full transition text-white">
+                    <i class="fa-solid fa-xmark text-sm w-4 h-4 flex items-center justify-center"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-stone-700 leading-relaxed">
+                
+                <!-- 1. คำปฏิญาณ -->
+                <div class="bg-amber-50/50 border border-amber-200 rounded-2xl p-4">
+                    <h4 class="text-base font-bold text-stone-900 border-b border-amber-200 pb-1.5 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-hand-holding-heart text-amber-600"></i> คำปฏิญาณลูกเสือ (Scout Promise)
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-stone-100">
+                            <span class="text-xs font-bold text-amber-800 block mb-1">คำปฏิญาณของลูกเสือสำรอง</span>
+                            <p class="font-semibold text-stone-800 mb-1">"ข้าสัญญาว่า"</p>
+                            <ul class="list-decimal list-inside space-y-1 text-stone-600 text-xs">
+                                <li>ข้าจะจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์</li>
+                                <li>ข้าจะยึดมั่นในกฎของลูกเสือสำรองและบำเพ็ญประโยชน์ต่อผู้อื่นทุกวัน</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-stone-100">
+                            <span class="text-xs font-bold text-amber-800 block mb-1">คำปฏิญาณของลูกเสือสามัญ-สามัญรุ่นใหญ่-วิสามัญ</span>
+                            <p class="font-semibold text-stone-800 mb-1">"ด้วยเกียรติของข้า ข้าสัญญาว่า"</p>
+                            <ul class="list-decimal list-inside space-y-1 text-stone-600 text-xs">
+                                <li>ข้าจะจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์</li>
+                                <li>ข้าจะช่วยเหลือผู้อื่นทุกเมื่อ</li>
+                                <li>ข้าจะปฏิบัติตามกฎของลูกเสือ</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. กฎของลูกเสือ -->
+                <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4">
+                    <h4 class="text-base font-bold text-stone-900 border-b border-emerald-200 pb-1.5 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gavel text-emerald-700"></i> กฎของลูกเสือ (Scout Law)
+                    </h4>
+                    <div class="space-y-4">
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-stone-100">
+                            <span class="text-xs font-bold text-emerald-800 block mb-1">กฎของลูกเสือสำรอง (2 ข้อ)</span>
+                            <ul class="list-decimal list-inside space-y-1 text-stone-600 text-xs">
+                                <li>ลูกเสือสำรองทำตามลูกเสือรุ่นพี่</li>
+                                <li>ลูกเสือสำรองไม่ทำตามใจตนเอง</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border border-stone-100">
+                            <span class="text-xs font-bold text-emerald-800 block mb-2">กฎของลูกเสือสามัญ-สามัญรุ่นใหญ่-วิสามัญ (10 ข้อ)</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-stone-600">
+                                <div>ข้อ 1. ลูกเสือมีเกียรติเชื่อถือได้</div>
+                                <div>ข้อ 2. ลูกเสือมีความจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์ และซื่อตรงต่อผู้มีพระคุณ</div>
+                                <div>ข้อ 3. ลูกเสือมีหน้าที่กระทำตนให้เป็นประโยชน์และช่วยเหลือผู้อื่น</div>
+                                <div>ข้อ 4. ลูกเสือเป็นมิตรของคนทุกคน และเป็นพี่น้องกับลูกเสืออื่นทั่วโลก</div>
+                                <div>ข้อ 5. ลูกเสือเป็นผู้สุภาพเรียบร้อย</div>
+                                <div>ข้อ 6. ลูกเสือมีความเมตตากรุณาต่อสัตว์</div>
+                                <div>ข้อ 7. ลูกเสือเชื่อฟังคำสั่งของบิดามารดา และผู้บังคับบัญชาด้วยความเคารพ</div>
+                                <div>ข้อ 8. ลูกเสือมีใจร่าเริง และไม่ย่อท้อต่อความยากลำบาก</div>
+                                <div>ข้อ 9. ลูกเสือเป็นผู้มัธยัสถ์</div>
+                                <div>ข้อ 10. ลูกเสือประพฤติชอบด้วยกาย วาจา ใจ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. คติพจน์ -->
+                <div class="bg-sky-50/50 border border-sky-200 rounded-2xl p-4">
+                    <h4 class="text-base font-bold text-stone-900 border-b border-sky-200 pb-1.5 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-quote-left text-sky-700"></i> คติพจน์ลูกเสือ (Scout Motto)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                        <div class="bg-white p-2.5 rounded-xl border border-stone-100 shadow-sm">
+                            <span class="text-[10px] text-stone-400 block font-bold uppercase">ลูกเสือสำรอง</span>
+                            <span class="font-bold text-stone-800 text-xs">ทำดีที่สุด</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-stone-100 shadow-sm">
+                            <span class="text-[10px] text-stone-400 block font-bold uppercase">ลูกเสือสามัญ</span>
+                            <span class="font-bold text-stone-800 text-xs">จงเตรียมพร้อม</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-stone-100 shadow-sm">
+                            <span class="text-[10px] text-stone-400 block font-bold uppercase">ลูกเสือสามัญรุ่นใหญ่</span>
+                            <span class="font-bold text-stone-800 text-xs">มองไกล</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-stone-100 shadow-sm">
+                            <span class="text-[10px] text-stone-400 block font-bold uppercase">ลูกเสือวิสามัญ</span>
+                            <span class="font-bold text-stone-800 text-xs">บริการ</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-stone-100 shadow-sm col-span-2 sm:col-span-1">
+                            <span class="text-[10px] text-stone-400 block font-bold uppercase font-bold text-amber-700">ลูกเสือทั่วไป</span>
+                            <span class="font-bold text-stone-800 text-xs">เสียชีพ อย่าเสียสัตย์</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="bg-stone-50 p-4 border-t border-stone-200 flex justify-end">
+                <button onclick="closeModal('guide-modal')" class="bg-stone-800 hover:bg-stone-700 text-white font-bold px-6 py-2 rounded-xl transition">
+                    เข้าใจแล้ว, ไปเริ่มเล่นเกมกัน!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Block for Game Logic -->
+    <script>
+        // 1. Precise Game Dataset
+        const scoutDataset = [
+            // Category 1: กฎลูกเสือสำรอง (g1)
+            { id: 'g1_1', text: "ลูกเสือสำรองทำตามลูกเสือรุ่นพี่", category: 1 },
+            { id: 'g1_2', text: "ลูกเสือสำรองไม่ทำตามใจตนเอง", category: 1 },
+
+            // Category 2: กฎลูกเสือสามัญ-ลูกสามัญรุ่นใหญ่-ลูกเสือวิสามัญ (g2)
+            { id: 'g2_1', text: "ข้อ 1. ลูกเสือมีเกียรติเชื่อถือได้", category: 2 },
+            { id: 'g2_2', text: "ข้อ 2. ลูกเสือมีความจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์ และซื่อตรงต่อผู้มีพระคุณ", category: 2 },
+            { id: 'g2_3', text: "ข้อ 3. ลูกเสือมีหน้าที่กระทำตนให้เป็นประโยชน์และช่วยเหลือผู้อื่น", category: 2 },
+            { id: 'g2_4', text: "ข้อ 4. ลูกเสือเป็นมิตรของคนทุกคน และเป็นพี่น้องกับลูกเสืออื่นทั่วโลก", category: 2 },
+            { id: 'g2_5', text: "ข้อ 5. ลูกเสือเป็นผู้สุภาพเรียบร้อย", category: 2 },
+            { id: 'g2_6', text: "ข้อ 6. ลูกเสือมีความเมตตากรุณาต่อสัตว์", category: 2 },
+            { id: 'g2_7', text: "ข้อ 7. ลูกเสือเชื่อฟังคำสั่งของบิดามารดา และผู้บังคับบัญชาด้วยความเคารพ", category: 2 },
+            { id: 'g2_8', text: "ข้อ 8. ลูกเสือมีใจร่าเริง และไม่ย่อท้อต่อความยากลำบาก", category: 2 },
+            { id: 'g2_9', text: "ข้อ 9. ลูกเสือเป็นผู้มัธยัสถ์", category: 2 },
+            { id: 'g2_10', text: "ข้อ 10. ลูกเสือประพฤญชอบด้วยกาย วาจา ใจ", category: 2 },
+
+            // Category 3: คำปฏิญาณลูกเสือสำรอง (p1)
+            { id: 'p1_1', text: "ข้าสัญญาว่า ข้อ 1. ข้าจะจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์", category: 3 },
+            { id: 'p1_2', text: "ข้าสัญญาว่า ข้อ 2. ข้าจะยึดมั่นในกฎของลูกเสือสำรองและบำเพ็ญประโยชน์ต่อผู้อื่นทุกวัน", category: 3 },
+
+            // Category 4: คำปฏิญาณลูกเสือสามัญ-ลูกเสือสามัญรุ่นใหญ่-ลูกเสือวิสามัญ (p2)
+            { id: 'p2_1', text: "ด้วยเกียรติของข้า ข้าสัญญาว่า ข้อ 1. ข้าจะจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์", category: 4 },
+            { id: 'p2_2', text: "ด้วยเกียรติของข้า ข้าสัญญาว่า ข้อ 2. ข้าจะช่วยเหลือผู้อื่นทุกเมื่อ", category: 4 },
+            { id: 'p2_3', text: "ด้วยเกียรติของข้า ข้าสัญญาว่า ข้อ 3. ข้าจะปฏิบัติตามกฎของลูกเสือ", category: 4 },
+
+            // Category 5: คติพจน์ลูกเสือสำรอง (m1)
+            { id: 'm1_1', text: "ทำดีที่สุด", category: 5 },
+
+            // Category 6: คติพจน์ลูกเสือสามัญ (m2)
+            { id: 'm2_1', text: "จงเตรียมพร้อม", category: 6 },
+
+            // Category 7: คติพจน์ลูกเสือสามัญรุ่นใหญ่ (m3)
+            { id: 'm3_1', text: "มองไกล", category: 7 },
+
+            // Category 8: คติพจน์ลูกเสือวิสามัญ (m4)
+            { id: 'm4_1', text: "บริการ", category: 8 },
+
+            // Category 9: คติพจน์ลูกเสือทั่วไป (m5)
+            { id: 'm5_1', text: "เสียชีพ อย่าเสียสัตย์", category: 9 }
+        ];
+
+        // 9 Category definitions
+        const categories = [
+            { id: 1, name: "กฎลูกเสือสำรอง", color: "from-amber-600 to-amber-700", icon: "fa-book-open" },
+            { id: 2, name: "กฎลูกเสือสามัญ - สามัญรุ่นใหญ่ - วิสามัญ", color: "from-emerald-700 to-emerald-800", icon: "fa-gavel" },
+            { id: 3, name: "คำปฏิญาณลูกเสือสำรอง", color: "from-orange-600 to-orange-700", icon: "fa-hand-holding-heart" },
+            { id: 4, name: "คำปฏิญาณลูกเสือสามัญ - สามัญรุ่นใหญ่ - วิสามัญ", color: "from-green-600 to-green-700", icon: "fa-shield-halved" },
+            { id: 5, name: "คติพจน์ลูกเสือสำรอง", color: "from-red-600 to-red-700", icon: "fa-star" },
+            { id: 6, name: "คติพจน์ลูกเสือสามัญ", color: "from-blue-600 to-blue-700", icon: "fa-compass" },
+            { id: 7, name: "คติพจน์ลูกเสือสามัญรุ่นใหญ่", color: "from-cyan-600 to-cyan-700", icon: "fa-binoculars" },
+            { id: 8, name: "คติพจน์ลูกเสือวิสามัญ", color: "from-purple-600 to-purple-700", icon: "fa-handshake-angle" },
+            { id: 9, name: "คติพจน์ลูกเสือทั่วไป", color: "from-stone-700 to-stone-800", icon: "fa-flag" }
+        ];
+
+        // 2. Synthesized Sound Generation via Web Audio API (No outside assets needed!)
+        let audioContext = null;
+        let isAudioMuted = false;
+
+        function playSound(type) {
+            if (isAudioMuted) return;
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+
+                if (type === 'success') {
+                    // Quick nice double-ding
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.08); // E5
+                    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.35);
+                } else if (type === 'error') {
+                    // Flat disappointment buzzer
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, audioContext.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.25);
+                } else if (type === 'fanfare') {
+                    // Cheerful finish sound
+                    const now = audioContext.currentTime;
+                    const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                    notes.forEach((freq, i) => {
+                        const subOsc = audioContext.createOscillator();
+                        const subGain = audioContext.createGain();
+                        subOsc.connect(subGain);
+                        subGain.connect(audioContext.destination);
+                        subOsc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        subGain.gain.setValueAtTime(0.1, now + i * 0.12);
+                        subGain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.5);
+                        subOsc.start(now + i * 0.12);
+                        subOsc.stop(now + i * 0.12 + 0.5);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio not supported or pending gesture interaction.", e);
+            }
+        }
+
+        function toggleAudio() {
+            isAudioMuted = !isAudioMuted;
+            const icon = document.getElementById('audio-icon');
+            if (isAudioMuted) {
+                icon.className = "fa-solid fa-volume-xmark text-rose-400";
+            } else {
+                icon.className = "fa-solid fa-volume-high text-white";
+                playSound('success');
+            }
+        }
+
+        // 3. Game State Variables
+        let shuffledCards = [];
+        let currentCardIndex = 0;
+        let score = 0;
+        let errors = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let sortedCount = 0;
+        let lastActionTime = null; // for quick-bonus checking
+
+        // Mock competitors for Leaderboard
+        let leaderboard = [
+            { name: "ผู้กำกับสมชาย (กทม.)", score: 1950, errors: 0, time: "00:45" },
+            { name: "เนตรนารีสมศรี (ชลบุรี)", score: 1720, errors: 1, time: "01:05" },
+            { name: "ลูกเสือสามัญสมศักดิ์", score: 1400, errors: 2, time: "01:20" },
+            { name: "น้องปีโป้ ลูกเสือสำรอง", score: 850, errors: 3, time: "02:15" }
+        ];
+
+        // 4. Modal Handlers
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // 5. Leaderboard Operations
+        function loadLeaderboard() {
+            const saved = localStorage.getItem('scout_leaderboard_v1');
+            if (saved) {
+                leaderboard = JSON.parse(saved);
+            } else {
+                localStorage.setItem('scout_leaderboard_v1', JSON.stringify(leaderboard));
+            }
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            // Sort: highest score first, then lowest time, then lowest errors
+            leaderboard.sort((a, b) => b.score - a.score || a.time.localeCompare(b.time));
+            
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            
+            leaderboard.slice(0, 7).forEach((entry, idx) => {
+                let badgeClass = "bg-stone-100 text-stone-700";
+                if (idx === 0) badgeClass = "bg-amber-100 text-amber-800 font-bold border border-amber-300";
+                else if (idx === 1) badgeClass = "bg-slate-100 text-slate-800 font-bold";
+                else if (idx === 2) badgeClass = "bg-amber-50 text-amber-700 font-bold";
+
+                const row = document.createElement('tr');
+                row.className = "hover:bg-stone-50 transition duration-100";
+                row.innerHTML = `
+                    <td class="py-2.5 font-bold">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${badgeClass}">
+                            ${idx + 1}
+                        </span>
+                    </td>
+                    <td class="py-2.5 font-semibold text-stone-700">${escapeHtml(entry.name)}</td>
+                    <td class="py-2.5 text-right text-stone-600 font-mono text-xs">${entry.time}</td>
+                    <td class="py-2.5 text-right text-stone-600 text-xs">${entry.errors} ครั้ง</td>
+                    <td class="py-2.5 text-right font-bold text-amber-600 font-mono">${entry.score}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // 6. Bootstrap/Setup Categories Grid
+        function initCategoryGrid() {
+            const grid = document.getElementById('category-grid');
+            grid.innerHTML = '';
+
+            categories.forEach(cat => {
+                const zone = document.createElement('div');
+                zone.className = `bg-white border-2 border-stone-200 hover:border-emerald-500 rounded-2xl p-3 shadow-sm flex flex-col justify-between transition-all duration-200 relative group min-h-[105px]`;
+                zone.id = `category-zone-${cat.id}`;
+                
+                // Set drop target events for desktop HTML5 Drag & Drop
+                zone.setAttribute('ondragover', 'event.preventDefault()');
+                zone.setAttribute('ondrop', `handleDrop(event, ${cat.id})`);
+
+                zone.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${cat.color} text-white flex items-center justify-center text-xs flex-shrink-0 shadow-sm mt-0.5">
+                            <i class="fa-solid ${cat.icon}"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h5 class="text-xs font-bold text-stone-800 leading-snug pr-4">${cat.name}</h5>
+                            <!-- Container of elements placed in this category -->
+                            <div id="zone-placed-items-${cat.id}" class="mt-1.5 flex flex-wrap gap-1"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Easy tap selector button for mobile-friendly interactions -->
+                    <button onclick="submitToCategory(${cat.id})" class="absolute top-2 right-2 w-7 h-7 bg-stone-100 hover:bg-emerald-100 text-stone-400 hover:text-emerald-700 rounded-full flex items-center justify-center transition duration-150 shadow-sm border border-stone-200" title="เลือกหมวดหมู่นี้">
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                    
+                    <!-- Success indicators -->
+                    <div class="absolute bottom-1 right-2 text-[10px] text-stone-400 font-mono hidden" id="cat-counter-${cat.id}">
+                        สำเร็จ: 0 ข้อ
+                    </div>
+                `;
+                grid.appendChild(zone);
+            });
+        }
+
+        // 7. Shuffling logic (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // 8. Start Game Core
+        function startGame() {
+            // Setup Audio Context if delayed
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            // Clean/Reset State variables
+            score = 0;
+            errors = 0;
+            sortedCount = 0;
+            currentCardIndex = 0;
+            
+            shuffledCards = shuffle([...scoutDataset]);
+            
+            // Reset state displays
+            document.getElementById('game-score').textContent = '0';
+            document.getElementById('game-errors').textContent = '0';
+            document.getElementById('game-progress').textContent = `0 / ${shuffledCards.length}`;
+            
+            // UI Overlay Management
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('complete-overlay').classList.add('hidden');
+            
+            // Setup Grid and counters
+            initCategoryGrid();
+            
+            // Start Timer
+            startTime = Date.now();
+            lastActionTime = Date.now();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Load First Card
+            loadCurrentCard();
+        }
+
+        // 9. Load Active card in the Deck
+        function loadCurrentCard() {
+            const arena = document.getElementById('card-arena');
+            arena.innerHTML = '';
+
+            if (currentCardIndex >= shuffledCards.length) {
+                endGame();
+                return;
+            }
+
+            const cardData = shuffledCards[currentCardIndex];
+            const cardEl = document.createElement('div');
+            cardEl.className = "bg-white border-2 border-amber-300 hover:border-amber-400 rounded-2xl p-5 shadow-md card-active transform transition duration-200 hover:-translate-y-1 relative overflow-hidden select-none active:scale-95";
+            cardEl.id = `scout-card-${cardData.id}`;
+            cardEl.setAttribute('draggable', 'true');
+            cardEl.setAttribute('ondragstart', `handleDragStart(event, "${cardData.id}")`);
+
+            // Stamp standard card details
+            cardEl.innerHTML = `
+                <div class="absolute -right-5 -bottom-5 w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center text-amber-200/50 text-4xl">
+                    <i class="fa-solid fa-scroll"></i>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full scout-wood text-white flex items-center justify-center text-sm font-bold shadow-sm">
+                        ${currentCardIndex + 1}
+                    </span>
+                    <div class="flex-grow">
+                        <p class="text-sm md:text-base font-bold text-stone-800 leading-relaxed pr-6 select-none">${cardData.text}</p>
+                    </div>
+                </div>
+            `;
+            
+            arena.appendChild(cardEl);
+            lastActionTime = Date.now();
+        }
+
+        // 10. Desktop HTML5 Drag Start Event
+        function handleDragStart(ev, id) {
+            ev.dataTransfer.setData("text/plain", id);
+        }
+
+        // 11. Drop processing from Drag and drop
+        function handleDrop(ev, categoryId) {
+            ev.preventDefault();
+            const cardId = ev.dataTransfer.getData("text");
+            if (shuffledCards[currentCardIndex] && shuffledCards[currentCardIndex].id === cardId) {
+                processSelection(categoryId);
+            }
+        }
+
+        // 12. Desktop Click or Mobile Touch category submit action
+        function submitToCategory(categoryId) {
+            if (currentCardIndex >= shuffledCards.length) return;
+            processSelection(categoryId);
+        }
+
+        // 13. Answer verification and logic handling
+        function processSelection(selectedCatId) {
+            const activeCard = shuffledCards[currentCardIndex];
+            const correctCatId = activeCard.category;
+            const zone = document.getElementById(`category-zone-${selectedCatId}`);
+
+            if (selectedCatId === correctCatId) {
+                // CORRECT ANSWER ACTION
+                playSound('success');
+                sortedCount++;
+                
+                // Calculate quick action score bonus
+                const elapsedSinceLast = (Date.now() - lastActionTime) / 1000;
+                let bonus = 0;
+                if (elapsedSinceLast < 4) bonus = 50;
+                else if (elapsedSinceLast < 8) bonus = 25;
+                
+                const pointsGained = 100 + bonus;
+                score += pointsGained;
+                
+                // Display score inside panel
+                document.getElementById('game-score').textContent = score;
+                document.getElementById('game-progress').textContent = `${sortedCount} / ${shuffledCards.length}`;
+                
+                // Flash successful color feedback to zone
+                zone.classList.remove('border-stone-200');
+                zone.classList.add('border-emerald-500', 'bg-emerald-50/50', 'scale-[1.02]');
+                setTimeout(() => {
+                    zone.classList.remove('scale-[1.02]');
+                }, 200);
+
+                // Add visual tag inside Category Zone
+                const placedItemsContainer = document.getElementById(`zone-placed-items-${selectedCatId}`);
+                const tag = document.createElement('span');
+                tag.className = "bg-emerald-100 text-emerald-800 text-[10px] font-medium px-2 py-0.5 rounded border border-emerald-300 animate-pulse truncate max-w-full";
+                tag.title = activeCard.text;
+                // Truncate text for cleaner view inside category zones
+                tag.textContent = activeCard.text.length > 25 ? activeCard.text.substring(0, 25) + '...' : activeCard.text;
+                placedItemsContainer.appendChild(tag);
+
+                // Advance to next card
+                currentCardIndex++;
+                loadCurrentCard();
+
+            } else {
+                // INCORRECT ANSWER ACTION
+                playSound('error');
+                errors++;
+                document.getElementById('game-errors').textContent = errors;
+                
+                // Subtract safety buffer (minimum score is 0)
+                score = Math.max(0, score - 20);
+                document.getElementById('game-score').textContent = score;
+
+                // Shake and flash error color to category zone
+                zone.classList.remove('border-stone-200');
+                zone.classList.add('border-rose-500', 'bg-rose-50/50', 'animate-shake');
+                
+                // Apply shake to active card to show failure
+                const card = document.getElementById(`scout-card-${activeCard.id}`);
+                if (card) {
+                    card.classList.add('border-rose-400', 'bg-rose-50', 'animate-bounce');
+                    setTimeout(() => {
+                        card.classList.remove('border-rose-400', 'bg-rose-50', 'animate-bounce');
+                    }, 500);
+                }
+
+                // Cleanup bad style states quickly
+                setTimeout(() => {
+                    zone.classList.remove('border-rose-500', 'bg-rose-50/50', 'animate-shake');
+                    zone.classList.add('border-stone-200');
+                }, 800);
+            }
+        }
+
+        // 14. Live game timer
+        function updateTimer() {
+            const timeDiff = Date.now() - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            
+            document.getElementById('game-timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 15. End Game Celebration and Results
+        function endGame() {
+            clearInterval(timerInterval);
+            playSound('fanfare');
+            
+            const totalTimeStr = document.getElementById('game-timer').textContent;
+            
+            // Rank evaluation based on score
+            let badge = "ลูกเสือสำรองฝึกหัด (D)";
+            if (score >= 1800) {
+                badge = "นายกองลูกเสือวิสามัญ (A)";
+            } else if (score >= 1200) {
+                badge = "หัวหน้าหมู่ลูกเสือสามัญ (B)";
+            } else if (score >= 600) {
+                badge = "เนตรนารีผู้มุ่งมั่น (C)";
+            }
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-time').textContent = totalTimeStr;
+            document.getElementById('final-errors').textContent = `${errors} ครั้ง`;
+            document.getElementById('final-badge').textContent = badge;
+            
+            // Show Overlay
+            document.getElementById('complete-overlay').classList.remove('hidden');
+            
+            // Fire Confetti
+            startConfetti();
+        }
+
+        // 16. Save score to Local Storage Leaderboard
+        function saveScore() {
+            const nameInput = document.getElementById('player-name-input');
+            let name = nameInput.value.trim();
+            if (!name) {
+                name = "นักสำรวจไร้นาม";
+            }
+
+            const totalTimeStr = document.getElementById('game-timer').textContent;
+            
+            const record = {
+                name: name,
+                score: score,
+                errors: errors,
+                time: totalTimeStr
+            };
+
+            leaderboard.push(record);
+            localStorage.setItem('scout_leaderboard_v1', JSON.stringify(leaderboard));
+            renderLeaderboard();
+            
+            // Disable input/save once saved
+            nameInput.value = '';
+            nameInput.placeholder = "บันทึกเรียบร้อย!";
+            nameInput.disabled = true;
+        }
+
+        function showLeaderboardTab() {
+            document.getElementById('complete-overlay').classList.add('hidden');
+            // Scroll smoothly down to the leaderboard section
+            document.getElementById('leaderboard-body').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 17. Simple Custom Confetti animation (Canvas based)
+        let canvas, ctx, animationFrameId;
+        const confettiCount = 100;
+        const confettiPieces = [];
+
+        function startConfetti() {
+            canvas = document.getElementById('confetti-canvas');
+            ctx = canvas.getContext('2d');
+            
+            // Resize canvas to match overlay bounding box
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            for (let i = 0; i < confettiCount; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            let remaining = false;
+            confettiPieces.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - idx/3) * 15;
+
+                if (p.y < canvas.height) {
+                    remaining = true;
+                }
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+
+            if (remaining) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        // Initialize elements on load
+        window.onload = function() {
+            loadLeaderboard();
+        }
+    </script>
+
+    <!-- Custom CSS keyframe animations for advanced UI/UX feedback -->
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 15s linear infinite;
+        }
+    </style>
+</body>
+</html>
